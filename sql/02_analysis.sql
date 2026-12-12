@@ -61,3 +61,31 @@ GROUP BY m.market, m.admin1
 HAVING COUNT(DISTINCT f.date_key) = 4
 ORDER BY price_rank
 LIMIT 10;
+
+-- Q5. Fixed-basket maize trend, 2003-2021.
+-- Method: 34 markets with 150+ reported maize months (Southern 15, Central 13, Northern 6);
+-- months with fewer than 20 of those markets reporting are excluded (40 of 228 months).
+-- Prices are MWK and USD per KG (USD uses the exchange rate in the source data).
+WITH qualifying AS (
+    SELECT f.market_id
+    FROM fact_prices f
+    JOIN dim_commodity c ON c.commodity_id = f.commodity_id
+    JOIN dim_market mk ON mk.market_id = f.market_id
+    WHERE c.commodity = 'Maize' AND f.unit = 'KG' AND mk.is_national_average = 0
+      AND f.date_key BETWEEN 20030101 AND 20211201
+    GROUP BY f.market_id
+    HAVING COUNT(DISTINCT f.date_key) >= 150
+)
+SELECT d.year, d.month, f.date_key,
+       COUNT(DISTINCT f.market_id) AS markets,
+       ROUND(AVG(f.price), 1) AS avg_mwk,
+       ROUND(AVG(f.usdprice), 3) AS avg_usd
+FROM fact_prices f
+JOIN dim_date d ON d.date_key = f.date_key
+JOIN dim_commodity c ON c.commodity_id = f.commodity_id
+WHERE c.commodity = 'Maize' AND f.unit = 'KG'
+  AND f.market_id IN (SELECT market_id FROM qualifying)
+  AND f.date_key BETWEEN 20030101 AND 20211201
+GROUP BY d.year, d.month, f.date_key
+HAVING COUNT(DISTINCT f.market_id) >= 20
+ORDER BY f.date_key;
