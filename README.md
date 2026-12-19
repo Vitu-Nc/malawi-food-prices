@@ -2,7 +2,7 @@
 
 An end-to-end analysis of WFP retail food prices in Malawi: cleaning in Python, a star schema in SQLite, analysis in SQL, and a Power BI dashboard.
 
-**Data:** WFP Malawi food prices, Humanitarian Data Exchange (`wfp_food_prices_mwi.csv`, last modified 22 November 2026). **[CHECK: add the dataset's license from its HDX page]**
+**Data:** WFP Malawi food prices from the Humanitarian Data Exchange (`wfp_food_prices_mwi.csv`, last modified 22 November 2026). Contributor: WFP - World Food Programme. License: [Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)](https://docs.humdata.org/about/data-licenses). Dataset page: https://data.humdata.org/dataset/wfp-food-prices-for-malawi
 
 **Tools:** Python (pandas), SQLite, SQL (CTEs, window functions), Power BI, Git and GitHub.
 
@@ -36,20 +36,27 @@ Markets with at least 3 observations, averaged by market and then by region (MWK
 
 Southern markets tend to be pricier, but the ranges overlap heavily. The data does not show why.
 
-### Maize price trend, 2003-2021
+### Maize price trend, 2004-2021
 ![Maize price, fixed basket](images/maize_basket.png)
 
 - Fixed basket of 34 markets with 150+ reported maize months (Southern 15, Central 13, Northern 6).
 - Months with fewer than 20 of those markets reporting are excluded (40 of 228), leaving 188.
-- In MWK, the average rose from about 16 per KG (2004) to about 250 (2020). This mostly reflects kwacha depreciation.
+- 2003 has no month with 20 or more basket markets reporting, so it is excluded and the series starts in 2004.
+- In MWK, the average rose from about 16 per KG (2004) to about 195 (2019). This mostly reflects kwacha depreciation.
 - In USD, prices stayed between about 0.11 and 0.36 per KG with no clear long-run trend, using the dataset's own exchange rates.
 - Sensitivity check: lowering the threshold to 10 or 15 markets changed yearly USD averages by less than 0.02 in every year except 2020 (0.310 vs 0.341).
+
+<!-- Uncomment after adding the screenshots
+## Dashboard
+![Price explorer](images/dashboard_page1.png)
+![Maize trend](images/dashboard_page2.png)
+-->
 
 ## Limitations
 - MWK prices are not inflation-adjusted. USD uses the exchange rate in the source, so it is not inflation-adjusted either.
 - There is no maize market data from September 2022 to February 2025.
 - Market coverage grew from 27 markets (2003) to over 100, and commodity coverage widened sharply in 2020-21 and 2025-26. Averages across all markets or commodities are not comparable across years.
-- Years with fewer than 12 valid months (2003, 2009, 2010, 2014, 2015, 2020, 2021) are partial. Maize prices are seasonal, so compare only full years.
+- Years with fewer than 12 valid months (2009, 2010, 2011, 2014, 2015, 2020, 2021) are partial. Maize prices are seasonal, so compare only full years.
 - Data before 2003 is almost entirely fuel prices at national level.
 - 2026 is partial (data to 15 November).
 - Units differ (KG, heap, bunch and others). Prices are compared only within one commodity and unit.
@@ -59,11 +66,12 @@ Southern markets tend to be pricier, but the ranges overlap heavily. The data do
 2. Create a virtual environment: `uv venv venv`, then `uv pip install pandas numpy ipykernel matplotlib`.
 3. Run `notebooks/01_load_and_clean.ipynb` to build the database.
 4. Run the queries in `sql/02_analysis.sql`.
+5. Export the tables to CSV (`data/powerbi/`) and load them into Power BI.
 
 `data/` and the `.db` file are not in the repo.
 
 ## What's next
-- Power BI dashboard built on the star schema
+- Forecasting baseline for monthly maize prices in USD, backtested against naive and seasonal-naive models
 - Seasonal adjustment before yearly averaging
 - Inflation-adjusted prices using a CPI series
 - PostgreSQL version of the database
