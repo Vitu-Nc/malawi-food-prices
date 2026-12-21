@@ -2,7 +2,7 @@
 
 An end-to-end analysis of WFP retail food prices in Malawi: cleaning in Python, a star schema in SQLite, analysis in SQL, and a Power BI dashboard.
 
-**Data:** WFP Malawi food prices from the Humanitarian Data Exchange (`wfp_food_prices_mwi.csv`, last modified 22 November 2026). Contributor: WFP - World Food Programme. License: [Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)](https://docs.humdata.org/about/data-licenses). Dataset page: https://data.humdata.org/dataset/wfp-food-prices-for-malawi
+**Data:** World Food Program(WFP) Malawi food prices from the Humanitarian Data Exchange (`wfp_food_prices_mwi.csv`, last modified 22 November 2026). Contributor: WFP - World Food Programme. License: [Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)](https://docs.humdata.org/about/data-licenses). Dataset page: https://data.humdata.org/dataset/wfp-food-prices-for-malawi
 
 **Tools:** Python (pandas), SQLite, SQL (CTEs, window functions), Power BI, Git and GitHub.
 
