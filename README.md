@@ -42,15 +42,22 @@ Southern markets tend to be pricier, but the ranges overlap heavily. The data do
 - Fixed basket of 34 markets with 150+ reported maize months (Southern 15, Central 13, Northern 6).
 - Months with fewer than 20 of those markets reporting are excluded (40 of 228), leaving 188.
 - 2003 has no month with 20 or more basket markets reporting, so it is excluded and the series starts in 2004.
-- In MWK, the average rose from about 16 per KG (2004) to about 195 (2019). This mostly reflects kwacha depreciation.
-- In USD, prices stayed between about 0.11 and 0.36 per KG with no clear long-run trend, using the dataset's own exchange rates.
+- In MWK, the yearly average rose from about 16 per KG (2004) to about 195 (2019). This mostly reflects kwacha depreciation.
+- In USD, yearly average prices stayed between about 0.11 and 0.36 per KG with no clear long-run trend, using the dataset's own exchange rates. Single months reach about 0.5.
 - Sensitivity check: lowering the threshold to 10 or 15 markets changed yearly USD averages by less than 0.02 in every year except 2020 (0.310 vs 0.341).
 
-<!-- Uncomment after adding the screenshots
 ## Dashboard
+Built in Power BI on the star schema, with two pages.
+
+**Page 1: Price explorer.** Slicers for commodity, region and year, cards for average price, markets reporting and observations, a regional bar chart and a market table. The page is filtered to unit = KG and excludes National Average rows. Prices are comparable only within one commodity and unit, and an average over all years mixes very different price levels, so select a single year.
+
 ![Price explorer](images/dashboard_page1.png)
+
+**Page 2: Maize trend (fixed basket).** The 34-market basket in USD and MWK per KG, plus a yearly table showing how many valid months each year has, so partial years are visible. Lines join across excluded months.
+
 ![Maize trend](images/dashboard_page2.png)
--->
+
+The `.pbix` file is not in the repo. The tables are exported to CSV from the notebook and loaded into Power BI (see below).
 
 ## Limitations
 - MWK prices are not inflation-adjusted. USD uses the exchange rate in the source, so it is not inflation-adjusted either.
@@ -66,7 +73,7 @@ Southern markets tend to be pricier, but the ranges overlap heavily. The data do
 2. Create a virtual environment: `uv venv venv`, then `uv pip install pandas numpy ipykernel matplotlib`.
 3. Run `notebooks/01_load_and_clean.ipynb` to build the database.
 4. Run the queries in `sql/02_analysis.sql`.
-5. Export the tables to CSV (`data/powerbi/`) and load them into Power BI.
+5. Export the tables to CSV (`data/powerbi/`) and load them into Power BI. Relate `date_key`, `market_id` and `commodity_id` from `fact_prices` to the three dimension tables (one-to-many, single direction). Keep `maize_basket` unrelated.
 
 `data/` and the `.db` file are not in the repo.
 
