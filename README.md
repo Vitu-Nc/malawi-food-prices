@@ -51,7 +51,11 @@ Built in Power BI on the star schema, with two pages.
 
 **Page 1: Price explorer.** Slicers for commodity, region and year, cards for average price, markets reporting and observations, a regional bar chart and a market table. The page is filtered to unit = KG and excludes National Average rows. Prices are comparable only within one commodity and unit, and an average over all years mixes very different price levels, so select a single year.
 
-![Price explorer](images/dashboard_page1.png)
+![Price explorer, all years](images/dashboard_page1.png)
+*Default view: maize, all years. The average card mixes 1990-2026 prices, so it is not meaningful on its own.*
+
+![Price explorer, maize 2025](images/dashboard_page1_maize_2025.png)
+*Filtered view: maize, 2025.*
 
 **Page 2: Maize trend (fixed basket).** The 34-market basket in USD and MWK per KG, plus a yearly table showing how many valid months each year has, so partial years are visible. Lines join across excluded months.
 
