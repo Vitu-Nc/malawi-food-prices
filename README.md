@@ -42,7 +42,7 @@ Southern markets tend to be pricier, but the ranges overlap heavily. The data do
 - Fixed basket of 34 markets with 150+ reported maize months (Southern 15, Central 13, Northern 6).
 - Months with fewer than 20 of those markets reporting are excluded (40 of 228), leaving 188.
 - 2003 has no month with 20 or more basket markets reporting, so it is excluded and the series starts in 2004.
-- In MWK, the yearly average rose from about 16 per KG (2004) to about 195 (2019). This mostly reflects kwacha depreciation.
+- In MWK, the yearly average rose from about 16 per KG (2004) to about 195 (2019). This is consistent with kwacha depreciation, though the data does not separate it from domestic inflation.
 - In USD, yearly average prices stayed between about 0.11 and 0.36 per KG with no clear long-run trend, using the dataset's own exchange rates. Single months reach about 0.5.
 - Sensitivity check: lowering the threshold to 10 or 15 markets changed yearly USD averages by less than 0.02 in every year except 2020 (0.310 vs 0.341).
 
