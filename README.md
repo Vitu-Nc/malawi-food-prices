@@ -88,6 +88,35 @@ MAE is in USD per KG. Rolling-origin MAPE is 32-45% for the models and 37% for n
 
 **Why there is no forward forecast.** The basket has no valid months after 2021 and there is no maize data from September 2022 to February 2025, so a forecast beyond 2021 could not be checked.
 
+## Recommendations
+Who this is for: programme teams, food-security planners and donors who budget or buy around maize prices. The impacts below are expected benefits, not measured ones. Each recommendation shows how confident the evidence lets me be.
+
+**1. Judge price pressure in real or USD terms, not kwacha alone.**
+- *Insight:* The basket's yearly average rose from about 16 to about 195 MWK per KG (2004-2019), while yearly USD averages stayed between about 0.11 and 0.36.
+- *Action:* Show USD (or a CPI-adjusted series) next to MWK, and index transfer values and budgets to a price series instead of a fixed MWK amount.
+- *Impact:* Transfers keep their purchasing power, and a nominal rise is not mistaken for a supply shock.
+- *Confidence:* Medium. The USD series uses the dataset's own exchange rates and is not inflation-adjusted.
+
+**2. Plan buying and support around the harvest cycle.**
+- *Insight:* Prices run about 24% below the yearly average in May and about 17% above it in December, so May is roughly 35% cheaper than December. The harvest-season pattern is consistent across years; the lean season varies more.
+- *Action:* Schedule stock purchases for April to June and budget lean-season support for December to March.
+- *Impact:* Lower cost per tonne bought at harvest, and earlier readiness for the lean season.
+- *Confidence:* High for the pattern (11 full years). Storage and financing costs are not included.
+
+**3. Budget with ranges, not point forecasts.**
+- *Insight:* Year-to-year level shifts (about 0.34 in log terms) are roughly three times the seasonal swing (about 0.11). No model reliably beat "next month equals this month", and the 80% interval covered only 7 of 13 holdout months.
+- *Action:* Start from the latest observed price, apply the seasonal shape, and hold a contingency sized to the wide interval (0.62x to 1.61x). Alert on sharp month-on-month moves.
+- *Impact:* Avoids false precision and sizes contingency funds to the real uncertainty.
+- *Confidence:* Medium. The sample is short (10 test years, 13 holdout months).
+
+**4. Fix the maize data gap.**
+- *Insight:* There is no maize market data from September 2022 to February 2025, and market coverage changed over time.
+- *Action:* Collect maize prices consistently in a fixed core set of markets (the 34-market basket is a starting point) and publish the number of reporting markets with every price figure.
+- *Impact:* Makes monitoring and forecasting possible in the period that most needs it.
+- *Confidence:* High that the gap exists. The data does not show why.
+
+**How to measure the impact later:** compare actual purchase prices with the May and December seasonal indices (2), log monthly forecast errors against the latest-price baseline (3), and report valid market-months per quarter (4).
+
 ## Limitations
 - MWK prices are not inflation-adjusted. USD uses the exchange rate in the source, so it is not inflation-adjusted either.
 - There is no maize market data from September 2022 to February 2025.
