@@ -2,7 +2,7 @@
 
 An end-to-end analysis of WFP retail food prices in Malawi: cleaning in Python, a star schema in SQLite, analysis in SQL, a Power BI dashboard, and a backtested forecasting baseline.
 
-**Data:** World Food Programme (WFP) Malawi food prices from the Humanitarian Data Exchange (`wfp_food_prices_mwi.csv`, last modified 22 November 2026). Contributor: WFP - World Food Programme. License: [Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)](https://docs.humdata.org/about/data-licenses). Dataset page: https://data.humdata.org/dataset/wfp-food-prices-for-malawi
+**Data:** World Food Programme (WFP) Malawi food prices from the Humanitarian Data Exchange (`wfp_food_prices_mwi.csv`, downloaded 4 December 2026). Contributor: WFP - World Food Programme. License: [Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)](https://docs.humdata.org/about/data-licenses). Dataset page: https://data.humdata.org/dataset/wfp-food-prices-for-malawi
 
 **Tools:** Python (pandas, statsmodels), SQLite, SQL (CTEs, window functions), Power BI, Git and GitHub.
 
@@ -74,9 +74,9 @@ Notebook: `notebooks/02_forecast_maize.ipynb`. The aim is a backtested baseline 
 | Holt-Winters | 0.073 | 0.89 | 5 | 0.111 |
 | SARIMAX (fixed order, untuned) | 0.100 | 1.23 | 4 | 0.197 |
 
-MAE is in USD per KG. MAPE is 32-45% for the seasonal models and 37% for naive, which looks high mainly because prices are small, so it is reported in the notebook but not used for the comparison.
+MAE is in USD per KG. Rolling-origin MAPE is 32-45% for the models and 37% for naive. It is high because prices swing 2-3x within a year and MAPE inflates when the actual price is low, so MAE is used for the comparison and MAPE is reported in the notebook only.
 
-**Result.** No model beats naive reliably. Holt-Winters and level x season average slightly lower error, but the gain is about one standard error, they win 5 of 10 years, and without 2009 they match naive (0.070 and 0.075 vs 0.073). Year-to-year level shifts are larger than the seasonal swing, so combining the latest level with the seasonal shape helps only marginally.
+**Result.** No model beats naive reliably. Holt-Winters and level x season average slightly lower error, but the gain is about one standard error (the ten test years overlap, so this is a rough guide), they win 5 of 10 years, and without 2009 they match naive (0.070 and 0.075 vs 0.073). The reason is that year-to-year level shifts are larger than the seasonal swing: the median yearly change in the basket's average price is about 0.34 in log terms (roughly 40%), against about 0.11 (roughly 12%) for the typical seasonal deviation, measured on 8 consecutive full-year pairs. Combining the latest level with the seasonal shape therefore helps only marginally.
 
 ![Holdout forecast](images/forecast_holdout.png)
 
@@ -92,6 +92,7 @@ MAE is in USD per KG. MAPE is 32-45% for the seasonal models and 37% for naive, 
 - Data before 2003 is almost entirely fuel prices at national level.
 - 2026 is partial (data to 15 November).
 - Units differ (KG, heap, bunch and others). Prices are compared only within one commodity and unit.
+- HDX updates this dataset monthly. A newer version (modified 6 December 2026) exists, so figures here may differ slightly from the current file.
 - The forecasting models use only past prices. They ignore weather, harvest size, policy and exchange rates, and were tested on a short sample (10 test years, 13 holdout months). SARIMAX used one fixed order and was not tuned.
 
 ## How to reproduce
