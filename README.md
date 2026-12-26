@@ -1,10 +1,10 @@
 # Malawi Food Prices: SQL, Python and Power BI
 
-An end-to-end analysis of WFP retail food prices in Malawi: cleaning in Python, a star schema in SQLite, analysis in SQL, and a Power BI dashboard.
+An end-to-end analysis of WFP retail food prices in Malawi: cleaning in Python, a star schema in SQLite, analysis in SQL, a Power BI dashboard, and a backtested forecasting baseline.
 
-**Data:** World Food Program(WFP) Malawi food prices from the Humanitarian Data Exchange (`wfp_food_prices_mwi.csv`, last modified 22 November 2026). Contributor: WFP - World Food Programme. License: [Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)](https://docs.humdata.org/about/data-licenses). Dataset page: https://data.humdata.org/dataset/wfp-food-prices-for-malawi
+**Data:** World Food Programme (WFP) Malawi food prices from the Humanitarian Data Exchange (`wfp_food_prices_mwi.csv`, last modified 22 November 2026). Contributor: WFP - World Food Programme. License: [Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)](https://docs.humdata.org/about/data-licenses). Dataset page: https://data.humdata.org/dataset/wfp-food-prices-for-malawi
 
-**Tools:** Python (pandas), SQLite, SQL (CTEs, window functions), Power BI, Git and GitHub.
+**Tools:** Python (pandas, statsmodels), SQLite, SQL (CTEs, window functions), Power BI, Git and GitHub.
 
 ## Data cleaning
 1. Loaded 90,164 rows x 16 columns.
@@ -59,6 +59,31 @@ Built in Power BI on the star schema, with two pages.
 
 The `.pbix` file is not in the repo. The tables are exported to CSV from the notebook and loaded into Power BI (see below).
 
+## Forecasting baseline
+Notebook: `notebooks/02_forecast_maize.ipynb`. The aim is a backtested baseline for the monthly maize price in USD per KG (fixed 34-market basket, 2004-2021), not a prediction of the real market.
+
+**Method.** 216 monthly slots, 188 valid, 28 missing. Gaps of one or two months were linearly interpolated (8 months). Longer gaps stay missing. Every model was scored only on months that really exist. Two tests were used: a holdout (train to Dec 2019, test 2020-21, 13 valid months, up to 24 months ahead) and a rolling origin (expanding window, ten 12-month test years from 2009 to 2018).
+
+**Seasonality.** From full years only, prices are about 24% below the yearly average in May and about 17% above it in December. The cycle is consistent at harvest and varies much more in the lean season.
+
+| Model | Rolling MAE | vs naive | Years better than naive (of 10) | Holdout MAE |
+|---|---|---|---|---|
+| Naive (last value) | 0.082 | 1.00 | n/a | 0.148 |
+| Seasonal naive | 0.095 | 1.16 | 4 | 0.107 |
+| Level x season | 0.075 | 0.92 | 5 | 0.102 |
+| Holt-Winters | 0.073 | 0.89 | 5 | 0.111 |
+| SARIMAX (fixed order, untuned) | 0.100 | 1.23 | 4 | 0.197 |
+
+MAE is in USD per KG. MAPE is 32-45% for the seasonal models and 37% for naive, which looks high mainly because prices are small, so it is reported in the notebook but not used for the comparison.
+
+**Result.** No model beats naive reliably. Holt-Winters and level x season average slightly lower error, but the gain is about one standard error, they win 5 of 10 years, and without 2009 they match naive (0.070 and 0.075 vs 0.073). Year-to-year level shifts are larger than the seasonal swing, so combining the latest level with the seasonal shape helps only marginally.
+
+![Holdout forecast](images/forecast_holdout.png)
+
+**Uncertainty.** The 80% interval from rolling-origin errors spans 0.62x to 1.61x of the forecast. On the 2020-21 holdout it covered 7 of 13 months (54%, against 80% intended), because prices fell far below the level the forecast started from. The intervals are too narrow for a regime change.
+
+**Why there is no forward forecast.** The basket has no valid months after 2021 and there is no maize data from September 2022 to February 2025, so a forecast beyond 2021 could not be checked.
+
 ## Limitations
 - MWK prices are not inflation-adjusted. USD uses the exchange rate in the source, so it is not inflation-adjusted either.
 - There is no maize market data from September 2022 to February 2025.
@@ -67,18 +92,20 @@ The `.pbix` file is not in the repo. The tables are exported to CSV from the not
 - Data before 2003 is almost entirely fuel prices at national level.
 - 2026 is partial (data to 15 November).
 - Units differ (KG, heap, bunch and others). Prices are compared only within one commodity and unit.
+- The forecasting models use only past prices. They ignore weather, harvest size, policy and exchange rates, and were tested on a short sample (10 test years, 13 holdout months). SARIMAX used one fixed order and was not tuned.
 
 ## How to reproduce
 1. Download the CSV from HDX into `data/`.
-2. Create a virtual environment: `uv venv venv`, then `uv pip install pandas numpy ipykernel matplotlib`.
+2. Create a virtual environment: `uv venv venv`, then `uv pip install pandas numpy ipykernel matplotlib statsmodels scikit-learn`.
 3. Run `notebooks/01_load_and_clean.ipynb` to build the database.
 4. Run the queries in `sql/02_analysis.sql`.
 5. Export the tables to CSV (`data/powerbi/`) and load them into Power BI. Relate `date_key`, `market_id` and `commodity_id` from `fact_prices` to the three dimension tables (one-to-many, single direction). Keep `maize_basket` unrelated.
+6. Run `notebooks/02_forecast_maize.ipynb`. It reads `data/powerbi/maize_basket.csv` from the export step.
 
 `data/` and the `.db` file are not in the repo.
 
 ## What's next
-- Forecasting baseline for monthly maize prices in USD, backtested against naive and seasonal-naive models
+- Forecast revisited with exogenous variables (rainfall, fuel price, exchange rate) and a SARIMAX order chosen by AIC on training data only
 - Seasonal adjustment before yearly averaging
 - Inflation-adjusted prices using a CPI series
 - PostgreSQL version of the database
