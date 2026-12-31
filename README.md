@@ -1,4 +1,4 @@
-# Malawi Food Prices: SQL, Python and Power BI
+# Malawi# Malawi Food Prices: SQL, Python and Power BI
 
 An end-to-end analysis of WFP retail food prices in Malawi: cleaning in Python, a star schema in SQLite, analysis in SQL, a Power BI dashboard, and a backtested forecasting baseline.
 
@@ -45,7 +45,7 @@ Southern markets tend to be pricier, but the ranges overlap heavily. The data do
 - In MWK, the yearly average rose from about 16 per KG (2004) to about 195 (2019). This is consistent with kwacha depreciation, though the data does not separate it from domestic inflation.
 - In USD, yearly average prices stayed between about 0.11 and 0.36 per KG with no clear long-run trend, using the dataset's own exchange rates. Single months reach about 0.5.
 - The dataset's exchange rate is stepwise: the implied rate (`price / usdprice`) is about 141 MWK per USD for 2004-2008, then changes in jumps. This looks like an official or managed rate (to be verified against a published series), not a market rate, so the USD figures are the dataset's own conversion and not independent market-rate evidence.
-- For 2023-2026 the gap is visible inside the data: the 46 `USD/LCU` rows (from one market) show an unofficial rate rising from 1,300 to over 4,000 MWK per USD, while the implied rate behind the dataset's USD prices stays near 1,733 from late 2023. USD prices for those years are therefore roughly half or less of what the unofficial rate would give. This covers 2023 onward only, so it does not test the 2004-2021 basket.
+- For 2023-2026 the gap is visible inside the data: the 46 `USD/LCU` rows (from one market) show an unofficial rate rising from 1,300 to over 4,000 MWK per USD, while the implied rate behind the dataset's USD prices stays near 1,733 from late 2023. USD prices for those years are therefore about 15% to about 65% lower than the unofficial rate would give, with the gap widening over time. This covers 2023 onward only, so it does not test the 2004-2021 basket.
 - Sensitivity check: lowering the threshold to 10 or 15 markets changed yearly USD averages by less than 0.02 in every year except 2020 (0.310 vs 0.341).
 
 ## Dashboard
