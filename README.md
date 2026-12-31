@@ -17,7 +17,7 @@ An end-to-end analysis of WFP retail food prices in Malawi: cleaning in Python, 
 
 ## Data model (SQLite)
 - `fact_prices`: one row per date, market, commodity and unit (89,401 rows)
-- `fact_fx`: unofficial exchange rates (46 rows)
+- `fact_fx`: unofficial exchange rates in MWK per USD (46 monthly rows, January 2023 to October 2026, all from one market)
 - `dim_market` (130), `dim_commodity` (59), `dim_date` (434 months)
 
 Schema: `sql/01_schema.sql`, with primary keys, foreign keys and a `price > 0` check.
@@ -44,6 +44,8 @@ Southern markets tend to be pricier, but the ranges overlap heavily. The data do
 - 2003 has no month with 20 or more basket markets reporting, so it is excluded and the series starts in 2004.
 - In MWK, the yearly average rose from about 16 per KG (2004) to about 195 (2019). This is consistent with kwacha depreciation, though the data does not separate it from domestic inflation.
 - In USD, yearly average prices stayed between about 0.11 and 0.36 per KG with no clear long-run trend, using the dataset's own exchange rates. Single months reach about 0.5.
+- The dataset's exchange rate is stepwise: the implied rate (`price / usdprice`) is about 141 MWK per USD for 2004-2008, then changes in jumps. This looks like an official or managed rate (to be verified against a published series), not a market rate, so the USD figures are the dataset's own conversion and not independent market-rate evidence.
+- For 2023-2026 the gap is visible inside the data: the 46 `USD/LCU` rows (from one market) show an unofficial rate rising from 1,300 to over 4,000 MWK per USD, while the implied rate behind the dataset's USD prices stays near 1,733 from late 2023. USD prices for those years are therefore roughly half or less of what the unofficial rate would give. This covers 2023 onward only, so it does not test the 2004-2021 basket.
 - Sensitivity check: lowering the threshold to 10 or 15 markets changed yearly USD averages by less than 0.02 in every year except 2020 (0.310 vs 0.341).
 
 ## Dashboard
@@ -88,14 +90,16 @@ MAE is in USD per KG. Rolling-origin MAPE is 32-45% for the models and 37% for n
 
 **Why there is no forward forecast.** The basket has no valid months after 2021 and there is no maize data from September 2022 to February 2025, so a forecast beyond 2021 could not be checked.
 
+**Extension tested and rejected: exogenous variables.** Before building an exogenous model, I checked the candidate predictors in `notebooks/03_forecast_exogenous.ipynb`. Fuel prices (diesel, kerosene, petrol) are missing for 102 of 216 months in 2004-2021, with a longest gap of 19 months, so filling them would mean inventing about half the series. The dataset's exchange rate is stepwise (see above) and is derived from the same prices as the USD target, so it is not a usable independent driver. Rainfall is not in the dataset and was not tested. No exogenous forecast was built.
+
 ## Recommendations
 Who this is for: programme teams, food-security planners and donors who budget or buy around maize prices. The impacts below are expected benefits, not measured ones. Each recommendation shows how confident the evidence lets me be.
 
 **1. Judge price pressure in real or USD terms, not kwacha alone.**
-- *Insight:* The basket's yearly average rose from about 16 to about 195 MWK per KG (2004-2019), while yearly USD averages stayed between about 0.11 and 0.36.
-- *Action:* Show USD (or a CPI-adjusted series) next to MWK, and index transfer values and budgets to a price series instead of a fixed MWK amount.
+- *Insight:* The basket's yearly average rose from about 16 to about 195 MWK per KG (2004-2019), while the dataset's USD averages stayed between about 0.11 and 0.36.
+- *Action:* Show a USD or CPI-adjusted series next to MWK, and index transfer values and budgets to a price series instead of a fixed MWK amount. Build the USD series from an independent, published exchange rate.
 - *Impact:* Transfers keep their purchasing power, and a nominal rise is not mistaken for a supply shock.
-- *Confidence:* Medium. The USD series uses the dataset's own exchange rates and is not inflation-adjusted.
+- *Confidence:* Low to medium. The dataset's exchange rate is stepwise and probably an official rate, which may differ from the rate people actually paid, and nothing here is inflation-adjusted. From 2023 the gap to the unofficial rates in the data is large. The principle (look beyond nominal kwacha) is sound, but the size of the effect is not established by this data.
 
 **2. Plan buying and support around the harvest cycle.**
 - *Insight:* Prices run about 24% below the yearly average in May and about 17% above it in December, so May is roughly 35% cheaper than December. The harvest-season pattern is consistent across years; the lean season varies more.
@@ -119,10 +123,13 @@ Who this is for: programme teams, food-security planners and donors who budget o
 
 ## Limitations
 - MWK prices are not inflation-adjusted. USD uses the exchange rate in the source, so it is not inflation-adjusted either.
+- The dataset's exchange rate is stepwise (about 141 MWK per USD for 2004-2008, then jumps), probably an official rate. Its USD prices should not be read as market-rate evidence.
+- From 2023, the dataset's USD prices use a nearly fixed rate (about 1,733 MWK per USD) while the single-market unofficial rates in `fact_fx` reached 3,500-5,000. USD figures after 2022 should not be read as market-rate prices.
 - There is no maize market data from September 2022 to February 2025.
 - Market coverage grew from 27 markets (2003) to over 100, and commodity coverage widened sharply in 2020-21 and 2025-26. Averages across all markets or commodities are not comparable across years.
 - Years with fewer than 12 valid months (2009, 2010, 2011, 2014, 2015, 2020, 2021) are partial. Maize prices are seasonal, so compare only full years.
 - Data before 2003 is almost entirely fuel prices at national level.
+- Fuel prices are missing for 47% of months in 2004-2021, so they could not be used as a predictor.
 - 2026 is partial (data to 15 November).
 - Units differ (KG, heap, bunch and others). Prices are compared only within one commodity and unit.
 - HDX updates this dataset monthly. A newer version (modified 6 December 2026) exists, so figures here may differ slightly from the current file.
@@ -135,11 +142,12 @@ Who this is for: programme teams, food-security planners and donors who budget o
 4. Run the queries in `sql/02_analysis.sql`.
 5. Export the tables to CSV (`data/powerbi/`) and load them into Power BI. Relate `date_key`, `market_id` and `commodity_id` from `fact_prices` to the three dimension tables (one-to-many, single direction). Keep `maize_basket` unrelated.
 6. Run `notebooks/02_forecast_maize.ipynb`. It reads `data/powerbi/maize_basket.csv` from the export step.
+7. Optional: run `notebooks/03_forecast_exogenous.ipynb` to reproduce the fuel and exchange-rate coverage checks, including the 2023+ comparison of `fact_fx` with the implied rate.
 
 `data/` and the `.db` file are not in the repo.
 
 ## What's next
-- Forecast revisited with exogenous variables (rainfall, fuel price, exchange rate) and a SARIMAX order chosen by AIC on training data only
+- Rebuild the USD series from an independent, published exchange rate, and add a CPI series for inflation-adjusted prices. This would test depreciation against domestic inflation, and show how far the official rate diverged from the rate people actually paid.
+- A SARIMAX order chosen by AIC on training data only
 - Seasonal adjustment before yearly averaging
-- Inflation-adjusted prices using a CPI series
 - PostgreSQL version of the database
